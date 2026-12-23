@@ -1,47 +1,64 @@
-# employer-worker-registration-system
-An accounting program that contains employee and employer information and records of relationships between them.
+# Employer & Worker Management System
 
----
+A legacy Java Swing desktop application for managing employer and worker records, job assignments, work records, pricing and payment entries.
 
-# v1 branch
-## Screenshot
-<p align="center"><strong>Login</strong></p>
-<p align="center"><img src="https://user-images.githubusercontent.com/71611710/157845415-c8f293df-5e1a-4ac5-a066-1971ee3ab6ae.png"></p>
+## Current repository status
 
-| **Homepage**            | **Employer registration**|  **Worker registration**
-:------------------------:|:------------------------:|:-------------------------:
-![2-home_page](https://user-images.githubusercontent.com/71611710/157845986-0b99502d-ec6a-411c-999c-d37859dcf47e.png) | ![3-new_employer](https://user-images.githubusercontent.com/71611710/157849241-2a4ea23f-f195-4152-ab57-b2da20a1ea87.png)  |  ![3-new_worker](https://user-images.githubusercontent.com/71611710/157849850-5c6cfda1-05cd-4164-8287-474496cd189e.png)
+This repository contains the visible Java Swing screens, model classes and image assets. A clean build from a fresh clone is **not yet verified**. Some tracked Java files import packages such as `com.cbozan.dao` and `com.cbozan.view`, but those packages are absent from the current tracked tree. The old ignore rules also excluded root-level `/com/` and `/icon/` folders, which may have prevented source files and assets from being committed.
 
-| **Search Box**  | **Registration document**
-:----------------:|:-------------------------:
-![5-view_worker](https://user-images.githubusercontent.com/71611710/157850829-c03944a1-bd1b-41d6-875b-61f8d8ce4d62.png) | ![7-new_record_optionpane](https://user-images.githubusercontent.com/71611710/158039292-30c103d1-bdaa-4f3f-bd36-342815fd6efd.png)
+The ignore rules have been corrected so these folders can be committed when recovered. Do not consider the application fully runnable until the missing source packages are restored and the project builds from a fresh clone.
 
----
+## Main application areas
 
-## Requirements
-Postgresql is used in this program. You can find the necessary jar file for postgresql java connection here:
+- Employer and worker registration
+- Job and price management
+- Work records and workgroup management
+- Worker and employer payments
+- Search, record display and login screens
 
-> https://jdbc.postgresql.org/download.html
+## Technology visible in the source
 
-Or you can use a different database but for this to work, change:
-```
-DriverManager.getConnection("jdbc:database://host:port/database-name", "user-name", "password");
-```
-for postgresql:
-```
-DriverManager.getConnection("jdbc:postgresql://localhost:5432/db", "postgres", "password");
-```
----
+- Java
+- Java Swing
+- JDBC
+- PostgreSQL (documented by the original project; the exact DAO/database contract still needs verification)
 
-**And finally, in order not to get a database error, you should add the following tables to the database:**
-```
-CREATE TABLE admin(id smallserial primary key not null, username varchar, password varchar);
-CREATE TABLE employer(employer_id serial primary key not null, name varchar not null, surname varchar not null, business varchar, phonenumber varchar);
-CREATE TABLE worker(worker_id serial primary key not null, name varchar not null, surname varchar not null, phone_number varchar);
-CREATE TABLE worker_record(worker_record_id serial primary key not null, worker_id integer references worker(worker_id), employer_id integer references employer(employer_id), date varchar(10) not null, wage smallint not null);
-CREATE TABLE employer_record(employer_record_id serial primary key not null, employer_id integer references employer(employer_id), date varchar(10) not null, note varchar(255), number_worker smallint not null, wage smallint not null);
-CREATE TABLE worker_payment(worker_payment_id serial primary key not null, worker_id integer references worker(worker_id), employer_id integer references employer(employer_id), date varchar(10) not null, paid integer not null);
-CREATE TABLE employer_payment(employer_payment_id serial primary key not null, employer_id integer references employer(employer_id), date varchar(10) not null, paid integer not null);
-CREATE TABLE worker_payment(worker_payment_id serial primary key not null, worker_id integer references worker(worker_id), employer_id integer references employer(employer_id), date varchar(10), not null, paid integer not null);
-```
+## Database setup
 
+Database setup instructions and a schema are intentionally not provided yet. The DAO implementation and its SQL statements are missing from the tracked source tree, so a schema written without those contracts could omit fields or tables used by the application and damage compatibility with an existing database.
+
+After restoring the DAO/database package:
+1. Confirm the actual database engine and connection settings.
+2. Recover the exact table names, columns, constraints and SQL used by the DAO layer.
+3. Add a versioned schema/migration that matches those contracts.
+4. Document local connection configuration using environment variables or an untracked local file.
+
+Never commit database passwords, API keys or real user data.
+
+## Build and run
+
+A reliable build command cannot be supplied yet because the repository has no Maven/Gradle build file and the imported DAO/view packages are missing. Once the complete source tree is restored, add a reproducible build configuration, document the supported Java version, and provide a clean build and test command.
+
+## Security and production-readiness
+
+Treat this as a learning/demo project until the following are addressed:
+
+- Replace plaintext password handling with a modern password-hashing approach (Argon2id or bcrypt) and migrate existing accounts safely.
+- Use prepared SQL statements for database operations.
+- Validate user input in both UI and data-access layers.
+- Keep database credentials outside source control.
+- Avoid storing sensitive bank details unless absolutely necessary; mask them in the UI and restrict access.
+- Add audit history for payment and record changes.
+- Add automated tests for validation, persistence and payment calculations.
+
+## Suggested next milestones
+
+1. Restore all required `com.cbozan.*` source packages and application icons.
+2. Add Maven configuration and a PostgreSQL integration-test setup after verifying the original database contract.
+3. Refactor fixed-position Swing layouts to layout managers and a consistent visual theme.
+4. Add tests for validation and financial calculations.
+5. Add screenshots of the actual running application after the build is reproducible.
+
+## License
+
+See [LICENSE](LICENSE).

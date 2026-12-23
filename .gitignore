@@ -1,2 +1,21 @@
-/com/
-/icon/
+# Compiled Java output
+*.class
+bin/
+target/
+build/
+out/
+
+# IDE metadata (keep project metadata only if intentionally shared)
+.settings/
+.idea/
+*.iml
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# OS files
+.DS_Store
+Thumbs.db
