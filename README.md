@@ -1,64 +1,50 @@
 # Employer & Worker Management System
 
-A legacy Java Swing desktop application for managing employer and worker records, job assignments, work records, pricing and payment entries.
+A Java Swing desktop application for managing employer and worker records, job assignments, work records, pricing and payment entries.
 
-## Current repository status
+## Restored source
 
-This repository contains the visible Java Swing screens, model classes and image assets. A clean build from a fresh clone is **not yet verified**. Some tracked Java files import packages such as `com.cbozan.dao` and `com.cbozan.view`, but those packages are absent from the current tracked tree. The old ignore rules also excluded root-level `/com/` and `/icon/` folders, which may have prevented source files and assets from being committed.
+The missing application packages have been restored from the original public project, [cbozan/employer-worker-registration-system](https://github.com/cbozan/employer-worker-registration-system), at commit `c23e109d0e4b644df81c1a7763d2ffd78448a1d9`. The original MIT licence and copyright notice are retained in [LICENSE](LICENSE).
 
-The ignore rules have been corrected so these folders can be committed when recovered. Do not consider the application fully runnable until the missing source packages are restored and the project builds from a fresh clone.
+The restored tree includes the DAO, entity, exception, main, UI component, display, helper, record and add-panel packages. Existing root-level Java files are being moved into their matching package directories, and the original image assets are being placed under `src/icon`.
 
-## Main application areas
+## Requirements
 
-- Employer and worker registration
-- Job and price management
-- Work records and workgroup management
-- Worker and employer payments
-- Search, record display and login screens
+- Java 17+
+- Maven 3.8+
+- PostgreSQL database
+- PostgreSQL JDBC driver (resolved by Maven)
 
-## Technology visible in the source
+## Build
 
-- Java
-- Java Swing
-- JDBC
-- PostgreSQL (documented by the original project; the exact DAO/database contract still needs verification)
+```bash
+mvn clean package
+```
 
-## Database setup
+## Run
 
-Database setup instructions and a schema are intentionally not provided yet. The DAO implementation and its SQL statements are missing from the tracked source tree, so a schema written without those contracts could omit fields or tables used by the application and damage compatibility with an existing database.
+Configure the environment variables shown in [`.env.example`](.env.example), then run:
 
-After restoring the DAO/database package:
-1. Confirm the actual database engine and connection settings.
-2. Recover the exact table names, columns, constraints and SQL used by the DAO layer.
-3. Add a versioned schema/migration that matches those contracts.
-4. Document local connection configuration using environment variables or an untracked local file.
+```bash
+mvn exec:java
+```
 
-Never commit database passwords, API keys or real user data.
+The app's legacy DAO layer expects the original PostgreSQL table contract. The repository does not yet include a verified database migration, so connect only to a disposable/local database until the schema has been recovered and checked against every DAO query.
 
-## Build and run
+## Environment configuration
 
-A reliable build command cannot be supplied yet because the repository has no Maven/Gradle build file and the imported DAO/view packages are missing. Once the complete source tree is restored, add a reproducible build configuration, document the supported Java version, and provide a clean build and test command.
+- `DB_URL`: JDBC URL. Defaults to `jdbc:postgresql://localhost:5432/employer_worker_db`.
+- `DB_USERNAME`: database username. Defaults to `postgres`.
+- `DB_PASSWORD`: required database password. Never commit a real value.
 
-## Security and production-readiness
+## Important limitations
 
-Treat this as a learning/demo project until the following are addressed:
-
-- Replace plaintext password handling with a modern password-hashing approach (Argon2id or bcrypt) and migrate existing accounts safely.
-- Use prepared SQL statements for database operations.
-- Validate user input in both UI and data-access layers.
-- Keep database credentials outside source control.
-- Avoid storing sensitive bank details unless absolutely necessary; mask them in the UI and restrict access.
-- Add audit history for payment and record changes.
-- Add automated tests for validation, persistence and payment calculations.
-
-## Suggested next milestones
-
-1. Restore all required `com.cbozan.*` source packages and application icons.
-2. Add Maven configuration and a PostgreSQL integration-test setup after verifying the original database contract.
-3. Refactor fixed-position Swing layouts to layout managers and a consistent visual theme.
-4. Add tests for validation and financial calculations.
-5. Add screenshots of the actual running application after the build is reproducible.
+- The original application is a legacy Swing/JDBC project. Restoring the source does not by itself prove database compatibility or production readiness.
+- The legacy login table/column contract is `auth(username, pass)`; confirm it against your actual database before use.
+- The login query now uses a prepared statement, but the legacy password storage model still needs migration to a strong password hash.
+- Other original DAO queries should receive a dedicated SQL/security review before production use.
+- No claim of successful build or live database testing is made until CI/local verification completes.
 
 ## License
 
-See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE) for the original copyright and terms.
