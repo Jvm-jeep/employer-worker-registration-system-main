@@ -1,47 +1,64 @@
-# employer-worker-registration-system
-An accounting program that contains employee and employer information and records of relationships between them.
+# Employer & Worker Management System
 
----
+A Java Swing desktop application for maintaining employer and worker records, job assignments, work records, pricing and payment entries. The original application also includes search and record-display screens.
 
-# v1 branch
-## Screenshot
-<p align="center"><strong>Login</strong></p>
-<p align="center"><img src="https://user-images.githubusercontent.com/71611710/157845415-c8f293df-5e1a-4ac5-a066-1971ee3ab6ae.png"></p>
+## Project status
 
-| **Homepage**            | **Employer registration**|  **Worker registration**
-:------------------------:|:------------------------:|:-------------------------:
-![2-home_page](https://user-images.githubusercontent.com/71611710/157845986-0b99502d-ec6a-411c-999c-d37859dcf47e.png) | ![3-new_employer](https://user-images.githubusercontent.com/71611710/157849241-2a4ea23f-f195-4152-ab57-b2da20a1ea87.png)  |  ![3-new_worker](https://user-images.githubusercontent.com/71611710/157849850-5c6cfda1-05cd-4164-8287-474496cd189e.png)
+This repository currently contains legacy Java Swing source files and image assets. **A clean build from a fresh clone has not yet been verified.** Several source files import packages such as `com.cbozan.dao` and `com.cbozan.view`, but those package directories are not currently present in the tracked repository tree. The previous ignore rules also excluded the root `/com/` and `/icon/` directories, which may have prevented required source/assets from being committed.
 
-| **Search Box**  | **Registration document**
-:----------------:|:-------------------------:
-![5-view_worker](https://user-images.githubusercontent.com/71611710/157850829-c03944a1-bd1b-41d6-875b-61f8d8ce4d62.png) | ![7-new_record_optionpane](https://user-images.githubusercontent.com/71611710/158039292-30c103d1-bdaa-4f3f-bd36-342815fd6efd.png)
+Before treating this as a runnable portfolio project, restore the missing source packages and required assets, then add a reproducible build configuration and tests.
 
----
+## Core modules
 
-## Requirements
-Postgresql is used in this program. You can find the necessary jar file for postgresql java connection here:
+- **Employers:** employer contact and business records
+- **Workers:** worker contact details and profile records
+- **Jobs:** employer-linked job records, descriptions and pricing
+- **Work records:** worker/job activity tracking
+- **Payments:** worker and employer payment entries
+- **Search and display:** browse existing employer, worker and job records
+- **Login:** desktop sign-in screen
 
-> https://jdbc.postgresql.org/download.html
+## Technology
 
-Or you can use a different database but for this to work, change:
-```
-DriverManager.getConnection("jdbc:database://host:port/database-name", "user-name", "password");
-```
-for postgresql:
-```
-DriverManager.getConnection("jdbc:postgresql://localhost:5432/db", "postgres", "password");
-```
----
+- Java
+- Java Swing (desktop UI)
+- JDBC
+- PostgreSQL (database)
 
-**And finally, in order not to get a database error, you should add the following tables to the database:**
-```
-CREATE TABLE admin(id smallserial primary key not null, username varchar, password varchar);
-CREATE TABLE employer(employer_id serial primary key not null, name varchar not null, surname varchar not null, business varchar, phonenumber varchar);
-CREATE TABLE worker(worker_id serial primary key not null, name varchar not null, surname varchar not null, phone_number varchar);
-CREATE TABLE worker_record(worker_record_id serial primary key not null, worker_id integer references worker(worker_id), employer_id integer references employer(employer_id), date varchar(10) not null, wage smallint not null);
-CREATE TABLE employer_record(employer_record_id serial primary key not null, employer_id integer references employer(employer_id), date varchar(10) not null, note varchar(255), number_worker smallint not null, wage smallint not null);
-CREATE TABLE worker_payment(worker_payment_id serial primary key not null, worker_id integer references worker(worker_id), employer_id integer references employer(employer_id), date varchar(10) not null, paid integer not null);
-CREATE TABLE employer_payment(employer_payment_id serial primary key not null, employer_id integer references employer(employer_id), date varchar(10) not null, paid integer not null);
-CREATE TABLE worker_payment(worker_payment_id serial primary key not null, worker_id integer references worker(worker_id), employer_id integer references employer(employer_id), date varchar(10), not null, paid integer not null);
-```
+## Database setup
 
+1. Create a PostgreSQL database for the application.
+2. Apply the SQL in [database-schema.sql](docs/database-schema.sql).
+3. Configure the JDBC connection in the application's database configuration after restoring the missing DAO/database source package.
+4. Add the PostgreSQL JDBC driver to the classpath.
+5. Run the application's main class once the complete source tree is available.
+
+Do not commit database passwords, API keys or real user data. Use environment variables or a local, untracked configuration file for credentials.
+
+## Build and run
+
+A complete build command cannot be supplied reliably yet because the tracked repository is missing imported application packages and does not currently include a Maven or Gradle build file. Once those files are restored, add a build tool configuration (preferably Maven), document the supported Java version and provide a repeatable test/build command.
+
+## Security and production-readiness notes
+
+This is a legacy desktop application and should be treated as a learning/demo project until the following are addressed:
+
+- Replace plaintext password handling with a modern password-hashing approach (Argon2id or bcrypt) and migrate existing accounts safely.
+- Use prepared SQL statements for all database operations.
+- Validate user input on both the UI and data-access layers.
+- Keep database credentials outside source control.
+- Avoid storing sensitive bank details unless absolutely necessary; mask them in the UI and restrict access.
+- Add audit history for payment and record changes.
+- Add automated tests for validation, persistence and payment calculations.
+
+## Suggested next milestones
+
+1. Restore all required `com.cbozan.*` source packages and application icons.
+2. Add Maven configuration and a PostgreSQL integration-test setup.
+3. Refactor fixed-position Swing layouts to layout managers and a consistent visual theme.
+4. Add tests for validation and financial calculations.
+5. Add screenshots of the actual running application after the build is reproducible.
+
+## License
+
+See [LICENSE](LICENSE).
